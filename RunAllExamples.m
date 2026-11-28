@@ -3,14 +3,6 @@
 
 
 
-% To suppress visibility of figures:
-%
-%  set(0,'DefaultFigureVisible','off') 
-%
-% but don't forget to put back on afterwards. 
-%
-
-
 cd RadialIceCap\
 Ua
 cd ..
@@ -58,8 +50,11 @@ cd PIG-TWG
 
 UserVar.RunType="Inverse-MatlabOptimisation-GradientBased-"   ;  Ua(UserVar) ;       %  01/03/2025, 19/07/2025 , 20/09/2026
 UserVar.RunType="Inverse-UaOptimisation-GradientBased-"       ;  Ua(UserVar) ;       %  01/03/2025, 19/07/2025 , 20/09/2026
-UserVar.RunType="Inverse-MatlabOptimisation-HessianBased-"    ;  Ua(UserVar) ;       %  01/03/2025, 19/07/2025 , 20/09/2026
-UserVar.RunType="Inverse-UaOptimisation-HessianBased-"        ;  Ua(UserVar) ;       %  01/03/2025, 19/07/2025 , 20/09/2026
+UserVar.RunType="Inverse-UaOptimisation-NewtonCG-"            ;  Ua(UserVar) ;       %  
+
+% Hessian: This works, but now (as of late 2026) the full Hessian is calculated, and this requires memory of the order n^3
+%UserVar.RunType="Inverse-MatlabOptimisation-HessianBased-"    ;  Ua(UserVar) ;       %  01/03/2025, 19/07/2025 , 20/09/2026
+%UserVar.RunType="Inverse-UaOptimisation-HessianBased-"        ;  Ua(UserVar) ;       %  01/03/2025, 19/07/2025 , 20/09/2026
 
 
 UserVar.RunType='TestingMeshOptions' ; Ua(UserVar) ;                                 %  01/03/2025, 19/07/2025
@@ -121,3 +116,10 @@ cd Greenland\
 Ua
 cd ..
 
+close all
+%%
+
+cd Thule\
+Ua
+cd ..
+%%

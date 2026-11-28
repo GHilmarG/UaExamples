@@ -41,11 +41,11 @@ UserVar.DistanceBetweenPointsAlongBoundary=5e3 ;
 
 CtrlVar.SlidingLaw="Weertman" ; % "Umbi" ; % "Weertman" ; % "Tsai" ; % "Cornford" ;  "Umbi" ; "Cornford" ; % "Tsai" , "Budd"
 
-switch CtrlVar.SlidingLaw
+switch SlidingLawCode(CtrlVar.SlidingLaw)   % names and aliases, see SlidingLawCode.m
     
-    case "Weertman"
+    case 1   % Weertman
         UserVar.CFile='FC-Weertman.mat'; UserVar.AFile='FA-Weertman.mat';
-    case "Umbi"
+    case 6   % Umbi
         UserVar.CFile='FC-Umbi.mat'; UserVar.AFile='FA-Umbi.mat';
     otherwise
         error('A and C fields not available')
@@ -79,7 +79,7 @@ if contains(UserVar.RunType,"Inverse")
         CtrlVar.ReadInitialMesh=1;
         CtrlVar.AdaptMesh=0;
 
-        CtrlVar.Inverse.Iterations=10;
+        CtrlVar.Inverse.Iterations=100;
         CtrlVar.Inverse.InvertFor='logA-logC' ; %
         CtrlVar.Inverse.Regularize.Field=CtrlVar.Inverse.InvertFor;
 
@@ -90,19 +90,23 @@ if contains(UserVar.RunType,"Inverse")
 
             CtrlVar.Inverse.MinimisationMethod="-UaOptimisation-GradientBased-";
 
-        elseif contains(UserVar.RunType,"MatlabOptimisation-GradientBased-")
+        elseif contains(UserVar.RunType,"-MatlabOptimisation-GradientBased-")
 
             CtrlVar.Inverse.MinimisationMethod="-MatlabOptimisation-GradientBased-";
 
         elseif contains(UserVar.RunType,"-MatlabOptimisation-HessianBased-")
 
             CtrlVar.Inverse.MinimisationMethod="-MatlabOptimisation-HessianBased-";
-            CtrlVar.Inverse.Hessian="-Jpp-Fpp-";
+         
 
         elseif contains(UserVar.RunType,"-UaOptimisation-HessianBased-")
 
             CtrlVar.Inverse.MinimisationMethod="-UaOptimisation-HessianBased-";
-            CtrlVar.Inverse.Hessian="-Jpp-Fpp-";
+      
+        elseif contains(UserVar.RunType,"-UaOptimisation-NewtonCG-")
+
+            CtrlVar.Inverse.MinimisationMethod="-UaOptimisation-NewtonCG-";
+
 
         else
             error("CaseNotFound")
@@ -213,16 +217,7 @@ CtrlVar.ExplicitMeshRefinementCriteria(I).Use=true;
 
 
 %%
-                                                        
-%%  Bounds on C and AGlen
-%CtrlVar.AGlenmin=1e-10; CtrlVar.AGlenmax=1e-5;
-
-CtrlVar.Cmin=1e-20;  CtrlVar.Cmax=1e20;        
-
-%CtrlVar.CisElementBased=0;   
-%CtrlVar.AGlenisElementBased=0;   
-
-
+  
 %% Testing adjoint parameters, start:
  % If true then perform a brute force calculation 
                                       % of the directional derivative of the objective function.  
@@ -250,8 +245,8 @@ CtrlVar.Inverse.Matern.logAGlen.tau=tauMatern;
 
 
 %%
-CtrlVar.ThicknessConstraints=0;
-CtrlVar.ResetThicknessToMinThickness=1;  % change this later on
+CtrlVar.ThicknessConstraints=1;
+CtrlVar.ResetThicknessToMinThickness=0;  % change this later on
 CtrlVar.ThickMin=1;
 
 %% Filenames
@@ -264,10 +259,7 @@ if CtrlVar.InverseRun
         +CtrlVar.ReadInitialMeshFileName...
         +CtrlVar.Inverse.InvertFor...
         +CtrlVar.Inverse.MinimisationMethod...
-        +CtrlVar.Inverse.DataMisfit.GradientCalculation...
-        +CtrlVar.Inverse.Hessian...
-        +"-"+CtrlVar.SlidingLaw...
-        +"-"+num2str(CtrlVar.DevelopmentVersion);
+        +"-"+CtrlVar.SlidingLaw;
 else
     CtrlVar.Experiment="PIG-TWG-Forward"...
         +CtrlVar.ReadInitialMeshFileName;
@@ -295,6 +287,15 @@ filename=replace(filename,'.','k');
 CtrlVar.Inverse.NameOfRestartOutputFile=filename;
 CtrlVar.Inverse.NameOfRestartInputFile=CtrlVar.Inverse.NameOfRestartOutputFile;
 
+%% 
+CtrlVar.LinearSolver.Type="PARDISO";  
 
+CtrlVar.Parallel.uvhAssembly.spmd.isOn=false;        
+CtrlVar.Parallel.uvAssembly.spmd.isOn=false;        
+
+
+CtrlVar.uvhMatrixAssembly.CompiledKernel=true; 
+CtrlVar.uvMatrixAssembly.CompiledKernel=true; 
+CtrlVar.hMatrixAssembly.CompiledKernel=true; 
 
 end
