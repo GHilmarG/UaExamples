@@ -30,7 +30,7 @@ function [UserVar,RunInfo,F,l,EleSizeDesired,ElementsToBeRefined,ElementsToBeCoa
 %
 %
 % On input EleSize are desired element sizes at (x,y) as
-% calculated by Úa based on some user-defined criteria.
+% calculated by ï¿½a based on some user-defined criteria.
 %
 % On output EleSize are user-modified values.
 %
@@ -108,9 +108,14 @@ function [UserVar,RunInfo,F,l,EleSizeDesired,ElementsToBeRefined,ElementsToBeCoa
 
 
 
-R=ElementErrorEstimator(CtrlVar,MUA,F);
+% (30 Nov 2026) R is the ratio of the element error to the permissible element error, for a target relative error of Tolerance in
+% the strain rates (see ElementErrorEstimator.m). R is dimensionless: R>1 indicates elements to be refined, R well below 1 elements that
+% can be coarsened. Previously R was an absolute measure, with Rcrit=100.
+Tolerance=0.05;
+[~,Info]=ElementErrorEstimator(CtrlVar,MUA,F,Tolerance=Tolerance);
+R=Info.xi;
 
-Rcrit=100;
+Rcrit=1;
 
 ElementsToBeRefined=R>Rcrit ;
 ElementsToBeCoarsened=R<Rcrit/2;
