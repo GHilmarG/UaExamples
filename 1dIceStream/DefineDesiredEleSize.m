@@ -30,7 +30,7 @@ function [UserVar,RunInfo,F,l,EleSizeDesired,ElementsToBeRefined,ElementsToBeCoa
 %
 %
 % On input EleSize are desired element sizes at (x,y) as
-% calculated by Úa based on some user-defined criteria.
+% calculated by ï¿½a based on some user-defined criteria.
 %
 % On output EleSize are user-modified values.
 %
@@ -109,18 +109,24 @@ if  contains(UserVar.AdaptMesh,"-Recovery-based error estimate-")
 
     if ~all(F.ub==0)
         % here using the "Recovery-based error estimator"
-        R=ElementErrorEstimator(CtrlVar,MUA,F);
-        Rcrit=10;
+        %
+        % (30 Nov 2026) R is the ratio of the element error to the permissible element error, for a target relative error of
+        % Tolerance in the strain rates (see ElementErrorEstimator.m). R is dimensionless, and R>1 indicates elements to be refined.
+        % Previously R was an absolute measure, and Rcrit=10 was used.
+        Tolerance=0.05;
+        [~,Info]=ElementErrorEstimator(CtrlVar,MUA,F,Tolerance=Tolerance);
+        R=Info.xi;
+        Rcrit=1;
 
         cbar=UaPlots(CtrlVar,MUA,F,R,logColorbar=true,FigureTitle="Recovery-based error estimate");
        
         title("Recovery-based error estimate",Interpreter="latex")
-        subtitle(sprintf("$\\max(R)=%g, R_{\\mathrm{crit}}=%g$",max(R),Rcrit),Interpreter="latex") 
+        subtitle(sprintf("$\\max(R)=%g, R_{\\mathrm{crit}}=%g$, relative error=%g",max(R),Rcrit,Info.etaRel),Interpreter="latex") 
         title(cbar,"$R$",interpreter="latex")
 
        
 
-        clim([1 1000])
+        clim([0.01 100])
         
         CM=cmocean('balanced',25,'pivot',Rcrit) ; colormap(CM);
         %CM=cmocean('-ice',15) ; colormap(CM);

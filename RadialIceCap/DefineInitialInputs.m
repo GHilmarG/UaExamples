@@ -92,7 +92,6 @@ CtrlVar.NameOfRestartFiletoRead=CtrlVar.NameOfRestartFiletoWrite;
 
 %% mesh generation
 CtrlVar.MeshGenerator="mesh2d";  % this is the default option 
-CtrlVar.AdaptMesh=1;         %
 
 
 
@@ -114,8 +113,8 @@ CtrlVar.SaveAdaptMeshFileName=[];          % file name for saving adapt mesh. If
 CtrlVar.MeshRefinementMethod='explicit:local:newest vertex bisection';
 %CtrlVar.MeshRefinementMethod='explicit:local:red-green';
 
-
-CtrlVar.AdaptMeshInitial=1 ;       % if true, then a remeshing will always be performed at the inital step
+CtrlVar.AdaptMesh=false;         
+CtrlVar.AdaptMeshInitial=1 ;       % if true, then a remeshing is performed at the initial step, provided AdaptMesh=true
 CtrlVar.AdaptMeshAndThenStop=0;    % if true, then mesh will be adapted but no further calculations performed
 CtrlVar.AdaptMeshTimeInterval=1  ;
 
@@ -133,28 +132,8 @@ UserVar.R=100e3 ;
 theta=linspace(0,2*pi,100); theta=theta(:) ; theta=theta(1:end-1) ;
 MeshBoundaryCoordinates=[UserVar.R*sin(theta)  UserVar.R*cos(theta)];
 
-%% Test
-% There is an issue with the implementation of the thickness penalty.
-%
-% This problem runs without a problem when it is switched off, ie for 
-%
-%   CtrlVar.ThicknessPenalty=false; 
-%
-% but the Newton Raphson iteration stagnates as soon as it is switched on, ie for  
-%
-%   CtrlVar.ThicknessPenalty=true; 
-%
-% The thickness is initially at zero, and in the course of the run the thickness never becomes negative. Even if the
-% thickness penalty is not used. So in principle there is not need for having it switched on. However, the run should
-% converge as well with it is switched on. So what is going on here? Is the implementation of the thickness penalty not correct? 
-% Are the corresponding additions to the Newton system somehow inconsistent?  
-%
-%
-CtrlVar.ThicknessPenalty=0; CtrlVar.InfoLevelThickMin=0; CtrlVar.ForwardTimeIntegration="-uvh-"; CtrlVar.TotalTime=56.333333333;
-CtrlVar.ThicknessPenaltyNodal=true; 
-CtrlVar.InfoLevelThickMin=0; 
-CtrlVar.ThicknessPenaltyMassBalanceFeedbackSoftPlus.K=100; 
-CtrlVar.ThicknessPenaltyMassBalanceFeedbackSoftPlus.l=0.01;
+
+%% Tests
  
 
 end
